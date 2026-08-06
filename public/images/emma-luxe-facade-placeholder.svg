@@ -1,0 +1,121 @@
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrated placeholder of the Emma Luxe showroom facade">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b2620"/>
+      <stop offset="55%" stop-color="#413a30"/>
+      <stop offset="100%" stop-color="#5c5346"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a99c8a"/>
+      <stop offset="100%" stop-color="#8d8171"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#332e27" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#1c1a17" stop-opacity="0.98"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#e7c78f" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#e7c78f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a5641"/>
+      <stop offset="100%" stop-color="#333c2c"/>
+    </linearGradient>
+    <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8f7245"/>
+      <stop offset="50%" stop-color="#e0bd82"/>
+      <stop offset="100%" stop-color="#8f7245"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+
+  <!-- Stone cladding wing, left -->
+  <rect x="0" y="120" width="360" height="620" fill="url(#stone)"/>
+  <rect x="0" y="120" width="360" height="620" fill="#1c1a17" opacity="0.06"/>
+  <g stroke="#7d715f" stroke-width="1" opacity="0.35">
+    <line x1="0" y1="220" x2="360" y2="220"/>
+    <line x1="0" y1="340" x2="360" y2="340"/>
+    <line x1="0" y1="460" x2="360" y2="460"/>
+    <line x1="0" y1="580" x2="360" y2="580"/>
+    <line x1="90" y1="120" x2="90" y2="740"/>
+    <line x1="180" y1="120" x2="180" y2="740"/>
+    <line x1="270" y1="120" x2="270" y2="740"/>
+  </g>
+
+  <!-- Glass-fronted main volume -->
+  <rect x="360" y="70" width="880" height="670" fill="url(#glass)"/>
+  <rect x="360" y="70" width="880" height="670" fill="url(#glow)"/>
+
+  <!-- Mullion grid -->
+  <g stroke="#c9bda8" stroke-width="2" opacity="0.5">
+    <line x1="360" y1="400" x2="1240" y2="400"/>
+    <line x1="580" y1="70" x2="580" y2="740"/>
+    <line x1="800" y1="70" x2="800" y2="740"/>
+    <line x1="1020" y1="70" x2="1020" y2="740"/>
+  </g>
+
+  <!-- Interior glimpses of styled furniture, softly suggested -->
+  <g opacity="0.5">
+    <rect x="410" y="470" width="130" height="60" rx="6" fill="#8a6f4a"/>
+    <rect x="560" y="440" width="90" height="90" rx="4" fill="#6c5a42"/>
+    <rect x="690" y="480" width="150" height="50" rx="8" fill="#a8916e"/>
+    <circle cx="920" cy="500" r="34" fill="#7a6448"/>
+    <rect x="1000" y="460" width="110" height="70" rx="6" fill="#8a6f4a"/>
+  </g>
+
+  <!-- Stone wing, right -->
+  <rect x="1240" y="120" width="360" height="620" fill="url(#stone)"/>
+  <rect x="1240" y="120" width="360" height="620" fill="#1c1a17" opacity="0.06"/>
+  <g stroke="#7d715f" stroke-width="1" opacity="0.35">
+    <line x1="1240" y1="220" x2="1600" y2="220"/>
+    <line x1="1240" y1="340" x2="1600" y2="340"/>
+    <line x1="1240" y1="460" x2="1600" y2="460"/>
+    <line x1="1240" y1="580" x2="1600" y2="580"/>
+    <line x1="1330" y1="120" x2="1330" y2="740"/>
+    <line x1="1420" y1="120" x2="1420" y2="740"/>
+    <line x1="1510" y1="120" x2="1510" y2="740"/>
+  </g>
+
+  <!-- Brass signage lockup, centered above the entrance -->
+  <text x="800" y="200" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="46" letter-spacing="10" fill="url(#brassGrad)">EMMA LUXE</text>
+  <text x="800" y="234" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" letter-spacing="6" fill="#d8c9a8" opacity="0.85">FURNITURE THAT DEFINES LUXURY</text>
+
+  <!-- Entrance canopy line -->
+  <rect x="620" y="255" width="360" height="4" fill="url(#brassGrad)"/>
+
+  <!-- Ground / lawn -->
+  <rect x="0" y="740" width="1600" height="260" fill="url(#lawn)"/>
+
+  <!-- Stone steps leading to entrance -->
+  <rect x="700" y="742" width="200" height="18" fill="#cabfa9"/>
+  <rect x="680" y="760" width="240" height="18" fill="#bfb197"/>
+  <rect x="660" y="778" width="280" height="18" fill="#b3a488"/>
+
+  <!-- Gold-tipped fencing along the entrance path -->
+  <g>
+    <line x1="120" y1="800" x2="120" y2="860" stroke="#4d453a" stroke-width="4"/>
+    <circle cx="120" cy="796" r="6" fill="url(#brassGrad)"/>
+    <line x1="180" y1="800" x2="180" y2="860" stroke="#4d453a" stroke-width="4"/>
+    <circle cx="180" cy="796" r="6" fill="url(#brassGrad)"/>
+    <line x1="240" y1="800" x2="240" y2="860" stroke="#4d453a" stroke-width="4"/>
+    <circle cx="240" cy="796" r="6" fill="url(#brassGrad)"/>
+    <line x1="1360" y1="800" x2="1360" y2="860" stroke="#4d453a" stroke-width="4"/>
+    <circle cx="1360" cy="796" r="6" fill="url(#brassGrad)"/>
+    <line x1="1420" y1="800" x2="1420" y2="860" stroke="#4d453a" stroke-width="4"/>
+    <circle cx="1420" cy="796" r="6" fill="url(#brassGrad)"/>
+    <line x1="1480" y1="800" x2="1480" y2="860" stroke="#4d453a" stroke-width="4"/>
+    <circle cx="1480" cy="796" r="6" fill="url(#brassGrad)"/>
+  </g>
+
+  <!-- Potted plants flanking the entrance -->
+  <g>
+    <rect x="440" y="790" width="46" height="46" rx="4" fill="#3c352b"/>
+    <ellipse cx="463" cy="770" rx="38" ry="34" fill="#4a5a3e"/>
+    <rect x="1114" y="790" width="46" height="46" rx="4" fill="#3c352b"/>
+    <ellipse cx="1137" cy="770" rx="38" ry="34" fill="#4a5a3e"/>
+  </g>
+
+  <!-- Bottom gradient for legibility when used behind text -->
+  <rect x="0" y="800" width="1600" height="200" fill="url(#sky)" opacity="0.001"/>
+</svg>

@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f7f3ed;
+  color: #1c1a17;
+}
+
+/* Uppercase eyebrow labels used throughout the site */
+.eyebrow {
+  @apply text-xs sm:text-sm uppercase tracking-widest2 text-brass font-sans font-medium;
+}
+
+/* Thin hairline divider used instead of borders/shadows/boxes */
+.hairline {
+  @apply h-px w-full bg-espresso/10;
+}
+
+.hairline-brass {
+  @apply h-px w-full bg-brass/40;
+}
+
+/* Shared container width */
+.container-luxe {
+  @apply mx-auto w-full max-w-content px-6 sm:px-10 lg:px-16;
+}
+
+::selection {
+  background-color: #b08d57;
+  color: #f7f3ed;
+}
+
+/* Custom scrollbar to match the refined brand feel */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #f7f3ed;
+}
+::-webkit-scrollbar-thumb {
+  background-color: #9b8f80;
+  border-radius: 8px;
+  border: 2px solid #f7f3ed;
+}
+
+/* Fade-up utility paired with Framer Motion viewport triggers */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+}
