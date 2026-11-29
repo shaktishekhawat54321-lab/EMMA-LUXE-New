@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<title>Bhumi Track</title>
+<meta name="description" content="Track every land document file from intake to handover — and know the moment one stalls.">
+<meta name="theme-color" content="#6366f1">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bhumi Track">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/app.css">
+
+<style>
+  /* Pre-boot splash — prevents a flash of unstyled content on slow phones */
+  #boot {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    background: var(--bg, #f5f6fa); z-index: 9999;
+    transition: opacity .3s ease;
+  }
+  #boot.gone { opacity: 0; pointer-events: none; }
+  #boot .mark {
+    width: 62px; height: 62px; border-radius: 18px;
+    background: linear-gradient(145deg, #8b93f8, #4338ca);
+    display: grid; place-items: center;
+    animation: bootPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes bootPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.93); opacity: .75; } }
+  #boot p { margin-top: 18px; color: #94a3b8; font-size: .85rem;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  noscript { display: block; padding: 40px; text-align: center;
+             font-family: -apple-system, system-ui, sans-serif; }
+</style>
+</head>
+<body>
+
+<div id="boot">
+  <div style="text-align:center">
+    <div class="mark">
+      <svg width="34" height="34" viewBox="0 0 512 512" aria-hidden="true">
+        <rect x="116" y="116" width="280" height="280" rx="26" fill="none" stroke="#fff" stroke-width="30"/>
+        <path d="M116 268 H396 M234 116 V268 M300 268 V396" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p>Loading Bhumi Track…</p>
+  </div>
+</div>
+
+<noscript>
+  <h1>JavaScript is required</h1>
+  <p>Bhumi Track needs JavaScript. Please enable it in your browser settings and reload this page.</p>
+</noscript>
+
+<div id="app" aria-live="polite"></div>
+
+<script type="module" src="/assets/js/app.js"></script>
+<script nomodule src="/assets/js/legacy-notice.js"></script>
+</body>
+</html>

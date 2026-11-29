@@ -1,0 +1,22 @@
+{
+  "name": "bhumi-track",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bhumi Track \u2014 Land & Revenue file tracking system for real-estate / land documentation firms (Assam & North-East India). Google Sheets backend, Netlify-hosted installable PWA, SLA escalation engine with phone push notifications.",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node tools/build.js",
+    "vapid": "node tools/generate-vapid.js",
+    "check": "node tools/selfcheck.js",
+    "check:push": "node tools/pushtest.js",
+    "preview": "node tools/mockserver.js 8787 --seed",
+    "test:ui": "node tools/uitest.js http://localhost:8787",
+    "test": "node tools/selfcheck.js && node tools/pushtest.js"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "license": "UNLICENSED"
+}
