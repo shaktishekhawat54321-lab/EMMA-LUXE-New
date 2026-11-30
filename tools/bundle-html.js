@@ -59,7 +59,9 @@ function stripModuleSyntax(src) {
 function patchApi(src) {
   return src
     .replace("fetch('/api',", "fetch(window.__gasUrl || '',")
-    // Remove push.subscribe / push.unsubscribe / push.test from api object
+    // Use text/plain to avoid CORS preflight (GAS reads body regardless of content-type)
+    .replace("'Content-Type': 'application/json'", "'Content-Type': 'text/plain'")
+    // Remove push APIs not available without Netlify
     .replace(/\s*pushSubscribe:[^\n]+\n/g, '\n')
     .replace(/\s*pushUnsub:[^\n]+\n/g, '\n')
     .replace(/\s*pushTest:[^\n]+\n/g, '\n');
@@ -163,7 +165,7 @@ const setupScript = `
     btn.disabled = true;
     fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({ action: 'health', payload: {} })
     })
     .then(function (r) { return r.json(); })

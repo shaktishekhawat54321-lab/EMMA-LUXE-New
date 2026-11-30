@@ -1162,7 +1162,7 @@ button.tile:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
     btn.disabled = true;
     fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({ action: 'health', payload: {} })
     })
     .then(function (r) { return r.json(); })
@@ -1941,7 +1941,7 @@ async function call(action, payload = {}, opts = {}) {
     try {
       const res = await fetch(window.__gasUrl || '', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify({ action, payload, token: session.token }),
         signal: controller.signal,
         cache: 'no-store'
