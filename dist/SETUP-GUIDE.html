@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhumi Track · Setup Guide</title>
+<style>
+  :root { --brand:#1e3a5f; --accent:#2563eb; --ink:#111827; --ink2:#4b5563; --muted:#6b7280;
+    --line:#e2e7ee; --soft:#eff6ff; --warn:#fff4d6; --warnink:#6b4800; --bg:#f6f8fa; --good:#dcfce7; --goodink:#14532d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:24px 16px 72px; }
+  header { background:linear-gradient(140deg,#0f172a,#1e3a5f 55%,#1e40af); color:#fff; border-radius:18px; padding:32px 28px; }
+  header h1 { margin:0 0 6px; font-size:30px; font-weight:800; }
+  header p  { margin:0; opacity:.88; font-size:16px; }
+  h2 { font-size:21px; margin:40px 0 10px; display:flex; align-items:center; gap:10px; }
+  h2 .n { width:34px; height:34px; border-radius:50%; background:var(--accent); color:#fff;
+    display:grid; place-items:center; font-size:15px; font-weight:700; flex:none; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:12px 0; }
+  ol, ul { padding-left:22px; } li { margin:7px 0; }
+  .btn { display:inline-block; background:#eef1f5; border:1px solid #cdd5df; border-radius:7px;
+    padding:1px 7px; font-weight:600; font-size:14.5px; white-space:nowrap; }
+  code { font-family:ui-monospace,Menlo,Consolas,monospace; background:#eef1f5; border-radius:6px;
+    padding:1px 7px; font-size:13.5px; word-break:break-all; }
+  .note { background:var(--soft); border-left:3px solid var(--accent); border-radius:0 10px 10px 0;
+    padding:12px 16px; margin:12px 0; color:#1e40af; }
+  .warn { background:var(--warn); border-left:3px solid #f59e0b; border-radius:0 10px 10px 0;
+    padding:12px 16px; margin:12px 0; color:var(--warnink); }
+  .good { background:var(--good); border-left:3px solid #22c55e; border-radius:0 10px 10px 0;
+    padding:12px 16px; margin:12px 0; color:var(--goodink); }
+  .files { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:12px 0; }
+  .files .card { margin:0; }
+  .files b { display:block; font-size:16px; margin-bottom:4px; }
+  .files span { color:var(--ink2); font-size:14.5px; line-height:1.5; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:12.5px; text-transform:uppercase; letter-spacing:.4px; }
+  .big { font-size:22px; font-weight:800; font-family:ui-monospace,monospace; }
+  .muted { color:var(--muted); font-size:14px; }
+  @media (max-width:600px) { header { border-radius:12px; padding:24px 18px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Bhumi Track — Setup Guide</h1>
+  <p>File tracking for land &amp; real-estate work in Assam and North-East India</p>
+</header>
+
+<h2><span class="n">✓</span> What you have</h2>
+<div class="files">
+  <div class="card">
+    <b>BhumiTrack.html</b>
+    <span>The complete app. One file — open in Chrome on any phone or computer. Paste your Apps Script URL once and it remembers it.</span>
+  </div>
+  <div class="card">
+    <b>Code.gs</b>
+    <span>Goes inside your Google Sheet. It creates every tab and handles all the data — files, stages, staff, alerts, reports.</span>
+  </div>
+  <div class="card">
+    <b>This guide</b>
+    <span>One-time setup takes about 15 minutes. Your staff need no Google account — only their Staff ID and PIN.</span>
+  </div>
+</div>
+
+<div class="warn">
+  <strong>Use a personal Gmail account for the Sheet</strong>, not a company Google Workspace account.
+  Workspace accounts are often blocked from deploying a web app with "Anyone" access, which the app requires.
+  Your staff never sign in to Google — only to the app with their Staff ID and PIN.
+</div>
+
+<h2><span class="n">1</span> Create the Google Sheet and paste the backend code</h2>
+<div class="card"><ol>
+  <li>On a computer, sign in to Google and open <code>sheets.new</code> — a blank Sheet opens. Name it <strong>Bhumi Track Data</strong>.</li>
+  <li>In the Sheet menu, click <span class="btn">Extensions</span> → <span class="btn">Apps Script</span>. A new tab opens with a code editor.</li>
+  <li>Click the project name <strong>"Untitled project"</strong> at the top and rename it <strong>Bhumi Track</strong>.</li>
+  <li>Click anywhere in the editor, press <code>Ctrl+A</code> (or Cmd+A on Mac) to select everything, and press <code>Delete</code>.</li>
+  <li>Open <strong>Code.gs</strong> from this package in a text editor (Notepad on Windows, TextEdit on Mac). Select all, copy.</li>
+  <li>Click back in the Apps Script editor and paste. Press <span class="btn">💾</span> or <code>Ctrl+S</code> to save.</li>
+  <li>In the function dropdown next to the Run button, select <strong>install</strong>. Click <span class="btn">▶ Run</span>.</li>
+</ol>
+<div class="note">
+  <strong>Permissions prompt:</strong> Google will ask you to authorise the script. Click <span class="btn">Review permissions</span>
+  → choose your account → click <span class="btn">Advanced</span> → <span class="btn">Go to Bhumi Track (unsafe)</span>
+  → <span class="btn">Allow</span>. This is normal — it is your own script touching your own Sheet.
+</div>
+<div class="good">
+  <strong>A box appears with your credentials. Copy these now — write them down:</strong><br><br>
+  <table>
+    <tr><th>What</th><th>Where to use it</th></tr>
+    <tr><td><strong>Staff ID:</strong> <span class="big">ADMIN</span></td><td>Your first sign-in</td></tr>
+    <tr><td><strong>PIN:</strong> (shown in the box)</td><td>Your first sign-in — you will change it</td></tr>
+  </table>
+  <br>If the box does not appear, check the <span class="btn">Execution log</span> at the bottom of the editor — the same information is printed there.
+</div></div>
+
+<h2><span class="n">2</span> Deploy as a web app</h2>
+<div class="card"><ol>
+  <li>In the Apps Script editor, click <span class="btn">Deploy</span> (top right) → <span class="btn">New deployment</span>.</li>
+  <li>Click the gear icon <span class="btn">⚙</span> next to "Select type" → choose <span class="btn">Web app</span>.</li>
+  <li>Fill in a description: <code>Bhumi Track</code></li>
+  <li><strong>Execute as:</strong> <span class="btn">Me</span></li>
+  <li><strong>Who has access:</strong> <span class="btn">Anyone</span> &nbsp;<span class="muted">(not "Anyone with Google account")</span></li>
+  <li>Click <span class="btn">Deploy</span> → <span class="btn">Authorize access</span>. Repeat the permissions steps if asked again.</li>
+  <li><strong>Copy the Web app URL.</strong> It looks like:<br>
+    <code>https://script.google.com/macros/s/AKfy…long…/exec</code><br>
+    Click <span class="btn">Done</span>.
+  </li>
+</ol>
+<div class="note">
+  <strong>Keep this URL.</strong> It is what connects the app to your Sheet. Anyone who has it can reach the sign-in screen, but they still need a valid Staff ID and PIN to get in.
+</div></div>
+
+<h2><span class="n">3</span> Open the app and connect it to your Sheet</h2>
+<div class="card"><ol>
+  <li>Double-click <strong>BhumiTrack.html</strong> to open it in Chrome (or Edge). Do not use Internet Explorer or Firefox.</li>
+  <li>A "Connect" screen appears. Paste the Web app URL you just copied and click <span class="btn">Connect</span>.</li>
+  <li>Sign in with <strong>Staff ID</strong> <span class="big">ADMIN</span> and the PIN from the installation box.</li>
+  <li>The app asks you to choose a new PIN. Pick something only you know. Do not reuse the generated one.</li>
+</ol>
+<div class="note">
+  The app saves the URL in your browser. The next time you open the file on the same device, it goes straight to sign-in.
+</div></div>
+
+<h2><span class="n">4</span> Add your staff</h2>
+<div class="card"><ol>
+  <li>In the app, open <strong>Team</strong> from the menu → click <span class="btn">Add staff</span>.</li>
+  <li>Fill in the Staff ID (e.g. RAJU01), full name, role (Staff or Manager), designation, and an initial PIN.</li>
+  <li>Click <span class="btn">Create</span>. A confirmation shows the Staff ID and PIN — note these down and hand them to that person.</li>
+  <li>The staff member opens BhumiTrack.html on their phone, pastes the same Web app URL, and signs in with their Staff ID and starting PIN. They will be asked to choose their own PIN at first sign-in.</li>
+</ol></div>
+
+<h2><span class="n">5</span> Give the app to your staff — two ways</h2>
+<div class="card">
+  <h3 style="margin:0 0 8px;font-size:17px">Option A — Share the file</h3>
+  <ol>
+    <li>Send <strong>BhumiTrack.html</strong> on WhatsApp or by email.</li>
+    <li>Staff open it in <strong>Chrome</strong>, paste the Web app URL once, then sign in.</li>
+  </ol>
+  <p class="muted">Simple, but staff need to paste the URL themselves on each new device.</p>
+
+  <h3 style="margin:16px 0 8px;font-size:17px">Option B — Host on Netlify (recommended — works best on phones)</h3>
+  <ol>
+    <li>Go to <code>drop.netlify.com</code> on a computer and drag <strong>BhumiTrack.html</strong> onto the page. It is free and needs no account for a first upload.</li>
+    <li>You get a link like <code>https://wonderful-name-123.netlify.app</code>. Send this link to your staff on WhatsApp.</li>
+    <li>Staff tap the link in <strong>Chrome</strong> (Android) or <strong>Safari</strong> (iPhone). Once open:
+      <ul>
+        <li><strong>Android Chrome:</strong> tap ⋮ → <em>Add to Home screen</em></li>
+        <li><strong>iPhone Safari:</strong> tap the Share icon → <em>Add to Home Screen</em></li>
+      </ul>
+    </li>
+    <li>When you update the app later, drag the new file onto the same Netlify site. Every phone gets the update next time it is opened — no reinstalling.</li>
+  </ol>
+  <div class="warn">
+    <strong>iPhone note:</strong> You must use Safari on iPhone, not Chrome. Chrome on iPhone cannot install apps to the home screen. Once installed via Safari, the app works like any other app icon.
+  </div>
+</div>
+
+<h2><span class="n">6</span> Opening a file</h2>
+<div class="card">
+  <ol>
+    <li>Go to <strong>Files</strong> → <span class="btn">New file</span>.</li>
+    <li>Choose the work type (Buyer-Seller Affidavit, Sale Permission, Partition, etc.).</li>
+    <li>Fill in the client name, Patta number, Dag number, village, circle, land class and area.</li>
+    <li>Assign it to a staff member.</li>
+    <li>The app creates all the stages for that work type automatically, in order. The staff member works through them one by one.</li>
+  </ol>
+  <div class="note">
+    <strong>Stage gates:</strong> Certain stages must be completed before the next one can be closed. For example, the Co-Pattadar signature must be done before the Notary step can be marked complete. The app tells you which stage is blocking and shows a button to go straight to it.
+  </div>
+</div>
+
+<h2><span class="n">7</span> Daily use</h2>
+<div class="card">
+<table>
+<tr><th>What you will check every morning</th><th>Where to find it</th></tr>
+<tr><td><strong>Today</strong> — files that need attention, ranked by urgency</td><td>Home screen (the first tab)</td></tr>
+<tr><td><strong>Where are my files</strong> — every live file grouped by the office holding it</td><td>Menu → Where</td></tr>
+<tr><td><strong>Alerts</strong> — overdue, no-update, blocked and stuck files</td><td>Menu → Alerts (bell icon)</td></tr>
+</table>
+<br>
+<table>
+<tr><th>What staff do</th><th>How</th></tr>
+<tr><td>Update a stage</td><td>Open the file → tap the stage → choose status → save</td></tr>
+<tr><td>Record a submission</td><td>Status = "Lodged at office" → enter receipt / acknowledgement number</td></tr>
+<tr><td>Mark a stage done</td><td>Status = "Completed" → the next stage unlocks</td></tr>
+<tr><td>Report it stuck</td><td>Status = "Stuck" → write what is blocking → Admin is notified</td></tr>
+</table>
+</div>
+
+<h2><span class="n">8</span> Settings worth knowing about</h2>
+<div class="card">
+<ul>
+  <li><strong>Settings → Escalation</strong> — set how many days without an update before you are alerted (default: 2 days for government offices)</li>
+  <li><strong>Settings → Workflows</strong> — rename, reorder or add stages to any work type</li>
+  <li><strong>Settings → Offices</strong> — add the specific Circle Office, DC branch or SRO you deal with, with a contact name and number</li>
+  <li><strong>Settings → Holidays</strong> — Bihu, bandhs and local holidays. Deadlines skip them so a file does not go red on a public holiday</li>
+  <li><strong>Settings → Appearance</strong> — light or dark, eight accent colours, text size</li>
+</ul>
+</div>
+
+<h2><span class="n">9</span> Frequently asked questions</h2>
+<div class="card">
+<table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Can staff see each other's files?</td><td>No. Staff see only files assigned to them. Managers and Admins see everything.</td></tr>
+<tr><td>What if I forgot my Admin PIN?</td><td>Open the Google Sheet → <span class="btn">⚙ Bhumi Track</span> in the menu → <strong>Reset a staff PIN</strong>.</td></tr>
+<tr><td>Where is the data?</td><td>Your Google Sheet. No other server. You can open, sort and export it like any spreadsheet.</td></tr>
+<tr><td>Can I add photos of documents?</td><td>Each stage accepts a link. Paste a Google Drive link to a scan. Full in-app uploads are not built in this version.</td></tr>
+<tr><td>What does the Bhumi Track icon look like?</td><td>A dark blue square with four smaller squares (a cadastral grid), with a green tick badge. This is the app's icon on the home screen.</td></tr>
+<tr><td>What if the app says "No connection"?</td><td>Updates are saved on the phone and sent automatically when the signal returns. The yellow bar at the top shows how many are waiting.</td></tr>
+</table>
+</div>
+
+<p style="margin:40px 0 0;text-align:center;color:var(--muted);font-size:14px">
+  Bhumi Track — built for land work in Assam. Every threshold, stage and label is yours to change.
+</p>
+
+</div>
+</body>
+</html>

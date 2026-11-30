@@ -4087,12 +4087,8 @@ function install() {
   invalidate_();
   _headerCache = {};
 
-  // 2 ── Shared secret
-  var secret = props.getProperty(APP.SHARED_SECRET_PROP);
-  if (!secret) {
-    secret = randomToken_(64);
-    props.setProperty(APP.SHARED_SECRET_PROP, secret);
-  }
+  // 2 ── No shared secret in standalone (direct HTML) mode — the /exec URL itself is the gate
+  var secret = props.getProperty(APP.SHARED_SECRET_PROP) || '';
 
   // 3 ── Seed reference data (only fills what is missing — never overwrites)
   var seeded = seedAll_();
@@ -4123,7 +4119,6 @@ function install() {
     '✅  ' + APP.NAME + ' v' + APP.VERSION + ' installed.',
     '',
     'SPREADSHEET_ID      ' + ss.getId(),
-    'API_SHARED_SECRET   ' + secret,
     '',
     'Seeded: ' + seeded.offices + ' offices, ' + seeded.workTypes + ' work types, ' +
       seeded.stages + ' stage templates, ' + seeded.settings + ' settings.'
@@ -4134,7 +4129,7 @@ function install() {
     msg.push('    PIN:      ' + adminCreated.pin + '   (you will be asked to change it on first sign-in)');
   }
   msg.push('', 'Next: Deploy → New deployment → Web app → Execute as "Me", Access "Anyone".');
-  msg.push('Then paste the /exec URL and the secret above into Netlify environment variables.');
+  msg.push('Copy the /exec URL and paste it into BhumiTrack.html when it asks.');
 
   var out = msg.join('\n');
   try { SpreadsheetApp.getUi().alert(out); } catch (e) {}
