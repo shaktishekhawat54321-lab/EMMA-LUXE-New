@@ -72,16 +72,61 @@ function patchApi(src) {
     .replace(/\s*pushTest:[^\n]+\n/g, '\n');
 }
 
-/* Stub push.js so the import doesn't break anything */
+/* Stub push.js — must match every export of core/push.js exactly, because
+   app.js, views/alerts.js and views/settings.js call all of them. */
 const PUSH_STUB = `
-/* push — not available in standalone mode */
+/* ── push — unavailable in the standalone build ──────────────────────────
+   Phone push needs a server to hold the subscription and send the message.
+   The standalone file talks only to Apps Script, so alerts appear on the
+   Alerts screen and the Today screen instead. Every export below keeps the
+   same shape as the real module so no caller has to know. */
+
+const PUSH_UNAVAILABLE_MSG =
+  'Phone notifications need the hosted version. Alerts still appear on the ' +
+  'Alerts screen every time you open the app.';
+
+function isStandalone() {
+  try {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+           window.navigator.standalone === true;
+  } catch { return false; }
+}
+
+function isIOS() {
+  try {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  } catch { return false; }
+}
+
+function support() {
+  return { ok: false, reason: 'standalone_build', message: PUSH_UNAVAILABLE_MSG };
+}
+
+async function registerServiceWorker() { return null; }
+
+async function status() {
+  return { state: 'unsupported', ok: false,
+           reason: 'standalone_build', message: PUSH_UNAVAILABLE_MSG };
+}
+
+async function enable() { throw new Error(PUSH_UNAVAILABLE_MSG); }
+
+async function disable() { return { ok: true }; }
+
+async function sendTest() { throw new Error(PUSH_UNAVAILABLE_MSG); }
+
+async function refreshStatus() {
+  const s = await status();
+  try { store.set({ pushState: s }); } catch {}
+  return s;
+}
+
+function listenForMessages() {}
+
 var push = {
-  supported: false,
-  subscribed: false,
-  async init() {},
-  async subscribe() { return false; },
-  async unsubscribe() {},
-  state() { return 'unsupported'; }
+  isStandalone, isIOS, support, registerServiceWorker,
+  status, enable, disable, sendTest, refreshStatus, listenForMessages
 };
 `;
 
@@ -92,12 +137,44 @@ function deconflict(src, rel) {
   return src.replace(/\bcurrent\b/g, `_cur_${base}`);
 }
 
+/* Modules that are imported as `import * as NAME` need a namespace object,
+   because the bundle flattens every module into one scope and that name
+   would otherwise be undefined. push builds its own inside PUSH_STUB. */
+const NAMESPACED = { 'core/router.js': 'router', 'core/theme.js': 'theme' };
+
+/** Collect the names a module exports, so the namespace object can list them. */
+function exportedNames(src) {
+  const names = new Set();
+  const re = /^export\s+(?:default\s+)?(?:async\s+)?(?:function|class|const|let|var)\s+(\w+)/gm;
+  let m;
+  while ((m = re.exec(src))) names.add(m[1]);
+  // export { a, b as c }
+  const reList = /^export\s*\{([^}]*)\}/gm;
+  while ((m = reList.exec(src))) {
+    m[1].split(',').forEach(part => {
+      const name = part.trim().split(/\s+as\s+/).pop().trim();
+      if (name) names.add(name);
+    });
+  }
+  return [...names];
+}
+
 const jsParts = JS_ORDER.map(rel => {
   let src = fs.readFileSync(path.join(PUBLIC, rel), 'utf8');
   if (rel.endsWith('core/push.js')) return PUSH_STUB;
+
+  const nsKey = Object.keys(NAMESPACED).find(k => rel.endsWith(k));
+  const names = nsKey ? exportedNames(src) : null;
+
   if (rel.endsWith('core/api.js')) src = patchApi(src);
   src = stripModuleSyntax(src);
   src = deconflict(src, rel);
+
+  if (nsKey) {
+    if (!names.length) throw new Error('No exports found for namespace module ' + rel);
+    src += `\n\n/* namespace object for \`import * as ${NAMESPACED[nsKey]}\` */\n` +
+           `var ${NAMESPACED[nsKey]} = { ${names.join(', ')} };\n`;
+  }
   return src;
 });
 
@@ -106,8 +183,8 @@ const bundledJs = jsParts.join('\n\n/* ─────────────�
 /* ── 3. Setup screen (first-run URL entry) ──────────────────────────── */
 const setupScreen = `
 <!-- Setup screen -->
-<div id="setup-screen" style="display:none;position:fixed;inset:0;background:#0f172a;z-index:9999;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;
+<div id="setup-screen" hidden style="position:fixed;inset:0;background:#0f172a;z-index:9999;
+  flex-direction:column;align-items:center;justify-content:center;padding:24px;
   font-family:system-ui,-apple-system,sans-serif;color:#f1f5f9">
   <div style="max-width:480px;width:100%;text-align:center">
     <svg width="56" height="56" viewBox="0 0 56 56" fill="none" style="margin-bottom:20px">
@@ -159,11 +236,18 @@ const setupScript = `
   var stored = '';
   try { stored = localStorage.getItem(GAS_KEY) || ''; } catch {}
 
+  var screen = document.getElementById('setup-screen');
+  var app = document.getElementById('app');
+
   if (stored) {
+    // Already connected — leave the setup screen hidden and remove it so it
+    // can never sit on top of the app and swallow taps.
     window.__gasUrl = stored;
+    screen.remove();
   } else {
-    document.getElementById('setup-screen').style.display = 'flex';
-    document.getElementById('app').style.display = 'none';
+    screen.hidden = false;
+    screen.style.display = 'flex';
+    app.style.display = 'none';
   }
 
   window.connectGas = function () {

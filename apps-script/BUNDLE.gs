@@ -3614,6 +3614,38 @@ function handle_(body) {
       });
     }
 
+    // ── Standalone build: answered here instead of by a Netlify function.
+    //    These MUST stay above the session gate — the app calls config()
+    //    before sign-in, and an UNAUTHENTICATED reply would clear a valid
+    //    stored token and force a needless re-login on every cold start. ──
+    if (action === 'config') {
+      return ok_({
+        vapidPublicKey: '',
+        pushAvailable: false,
+        backendConfigured: !!PropertiesService.getScriptProperties()
+                                .getProperty(APP.SHEET_ID_PROP),
+        missing: [],
+        serverTime: iso_(now_())
+      });
+    }
+
+    if (action === 'diagnostics') {
+      return ok_({
+        missing: [],
+        pushConfigured: false,
+        backend: {
+          ok: true,
+          data: {
+            app: APP.NAME, version: APP.VERSION, ts: iso_(now_()),
+            installed: !!PropertiesService.getScriptProperties()
+                           .getProperty(APP.SHEET_ID_PROP),
+            staffCount: readTable_('Staff').length
+          }
+        },
+        serverTime: iso_(now_())
+      });
+    }
+
     // ── Machine-to-machine actions (Netlify scheduled function) ──────────
     if (action === 'cron.scan') {
       var summary = withLock_(function () {

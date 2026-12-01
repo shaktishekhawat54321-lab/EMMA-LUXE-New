@@ -1081,8 +1081,8 @@ button.tile:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 
 
 <!-- Setup screen -->
-<div id="setup-screen" style="display:none;position:fixed;inset:0;background:#0f172a;z-index:9999;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;
+<div id="setup-screen" hidden style="position:fixed;inset:0;background:#0f172a;z-index:9999;
+  flex-direction:column;align-items:center;justify-content:center;padding:24px;
   font-family:system-ui,-apple-system,sans-serif;color:#f1f5f9">
   <div style="max-width:480px;width:100%;text-align:center">
     <svg width="56" height="56" viewBox="0 0 56 56" fill="none" style="margin-bottom:20px">
@@ -1142,11 +1142,18 @@ button.tile:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
   var stored = '';
   try { stored = localStorage.getItem(GAS_KEY) || ''; } catch {}
 
+  var screen = document.getElementById('setup-screen');
+  var app = document.getElementById('app');
+
   if (stored) {
+    // Already connected — leave the setup screen hidden and remove it so it
+    // can never sit on top of the app and swallow taps.
     window.__gasUrl = stored;
+    screen.remove();
   } else {
-    document.getElementById('setup-screen').style.display = 'flex';
-    document.getElementById('app').style.display = 'none';
+    screen.hidden = false;
+    screen.style.display = 'flex';
+    app.style.display = 'none';
   }
 
   window.connectGas = function () {
@@ -1336,6 +1343,10 @@ function start() {
   }
   resolve();
 }
+
+/* namespace object for `import * as router` */
+var router = { route, setNotFound, setGuard, navigate, back, currentRoute, resolve, start };
+
 
 /* ─────────────────────────────────────────── */
 
@@ -1823,6 +1834,10 @@ mq.addEventListener('change', () => { if (_cur_theme.mode === 'auto') apply(_cur
 /* Paint immediately, before the app boots, so there is no flash. */
 apply(read());
 
+/* namespace object for `import * as theme` */
+var theme = { ACCENTS, apply, get, set, reset, init };
+
+
 /* ─────────────────────────────────────────── */
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -2050,14 +2065,58 @@ window.addEventListener('online', () => { flushOutbox(); });
 /* ─────────────────────────────────────────── */
 
 
-/* push — not available in standalone mode */
+/* ── push — unavailable in the standalone build ──────────────────────────
+   Phone push needs a server to hold the subscription and send the message.
+   The standalone file talks only to Apps Script, so alerts appear on the
+   Alerts screen and the Today screen instead. Every export below keeps the
+   same shape as the real module so no caller has to know. */
+
+const PUSH_UNAVAILABLE_MSG =
+  'Phone notifications need the hosted version. Alerts still appear on the ' +
+  'Alerts screen every time you open the app.';
+
+function isStandalone() {
+  try {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+           window.navigator.standalone === true;
+  } catch { return false; }
+}
+
+function isIOS() {
+  try {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  } catch { return false; }
+}
+
+function support() {
+  return { ok: false, reason: 'standalone_build', message: PUSH_UNAVAILABLE_MSG };
+}
+
+async function registerServiceWorker() { return null; }
+
+async function status() {
+  return { state: 'unsupported', ok: false,
+           reason: 'standalone_build', message: PUSH_UNAVAILABLE_MSG };
+}
+
+async function enable() { throw new Error(PUSH_UNAVAILABLE_MSG); }
+
+async function disable() { return { ok: true }; }
+
+async function sendTest() { throw new Error(PUSH_UNAVAILABLE_MSG); }
+
+async function refreshStatus() {
+  const s = await status();
+  try { store.set({ pushState: s }); } catch {}
+  return s;
+}
+
+function listenForMessages() {}
+
 var push = {
-  supported: false,
-  subscribed: false,
-  async init() {},
-  async subscribe() { return false; },
-  async unsubscribe() {},
-  state() { return 'unsupported'; }
+  isStandalone, isIOS, support, registerServiceWorker,
+  status, enable, disable, sendTest, refreshStatus, listenForMessages
 };
 
 
