@@ -1265,7 +1265,7 @@ window.addEventListener('offline', () => store.set({ online: false }));
 
 const routes = [];
 let notFound = null;
-let current = { path: '', params: {}, query: {} };
+let _cur_router = { path: '', params: {}, query: {} };
 let beforeEach = null;
 
 function route(pattern, handler, meta = {}) {
@@ -1296,7 +1296,7 @@ function back(fallback = '/') {
   else navigate(fallback);
 }
 
-function currentRoute() { return { ...current }; }
+function currentRoute() { return { ..._cur_router }; }
 
 function resolve() {
   const hash = location.hash.replace(/^#/, '') || '/';
@@ -1313,14 +1313,14 @@ function resolve() {
     if (!m) continue;
     const params = {};
     r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
-    current = { path, params, query, meta: r.meta, pattern: r.pattern };
+    _cur_router = { path, params, query, meta: r.meta, pattern: r.pattern };
 
     if (beforeEach) {
-      const verdict = beforeEach(current);
+      const verdict = beforeEach(_cur_router);
       if (verdict === false) return;
       if (typeof verdict === 'string') return navigate(verdict, { replace: true });
     }
-    return r.handler(params, query, current);
+    return r.handler(params, query, _cur_router);
   }
 
   if (notFound) notFound(path);
@@ -1748,7 +1748,7 @@ const DEFAULTS = {
   motion: 'on'         // on | off
 };
 
-let current = { ...DEFAULTS };
+let _cur_theme = { ...DEFAULTS };
 
 function read() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
@@ -1761,19 +1761,19 @@ function write(t) {
 
 const mq = window.matchMedia('(prefers-color-scheme: dark)');
 
-function apply(theme = current) {
-  current = { ...DEFAULTS, ...theme };
+function apply(theme = _cur_theme) {
+  _cur_theme = { ...DEFAULTS, ...theme };
   const root = document.documentElement;
-  const dark = current.mode === 'dark' || (current.mode === 'auto' && mq.matches);
+  const dark = _cur_theme.mode === 'dark' || (_cur_theme.mode === 'auto' && mq.matches);
 
   root.dataset.theme = dark ? 'dark' : 'light';
-  root.dataset.accent = current.accent;
-  root.dataset.density = current.density;
-  root.dataset.contrast = current.contrast;
-  root.dataset.motion = current.motion;
-  root.style.setProperty('--fs', (Number(current.fontScale) || 100) / 100);
+  root.dataset.accent = _cur_theme.accent;
+  root.dataset.density = _cur_theme.density;
+  root.dataset.contrast = _cur_theme.contrast;
+  root.dataset.motion = _cur_theme.motion;
+  root.style.setProperty('--fs', (Number(_cur_theme.fontScale) || 100) / 100);
 
-  const accent = ACCENTS.find(a => a.id === current.accent) || ACCENTS[0];
+  const accent = ACCENTS.find(a => a.id === _cur_theme.accent) || ACCENTS[0];
   let meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) {
     meta = document.createElement('meta');
@@ -1782,13 +1782,13 @@ function apply(theme = current) {
   }
   meta.content = dark ? '#0b1020' : accent.hex;
 
-  return current;
+  return _cur_theme;
 }
 
-function get() { return { ...current }; }
+function get() { return { ..._cur_theme }; }
 
 function set(patch) {
-  const next = { ...current, ...patch };
+  const next = { ..._cur_theme, ...patch };
   write(next);
   return apply(next);
 }
@@ -1818,7 +1818,7 @@ function init(serverDefaults = {}) {
   return apply(read());
 }
 
-mq.addEventListener('change', () => { if (current.mode === 'auto') apply(current); });
+mq.addEventListener('change', () => { if (_cur_theme.mode === 'auto') apply(_cur_theme); });
 
 /* Paint immediately, before the app boots, so there is no flash. */
 apply(read());
@@ -2532,7 +2532,7 @@ function renderChangePin({ firstTime = false, onDone }) {
             <p class="muted small mt-2">
               ${firstTime
                 ? 'Pick a PIN only you know. You will use it every time you sign in.'
-                : 'Enter your current PIN, then your new one.'}
+                : 'Enter your _cur_login PIN, then your new one.'}
             </p>
           </div>
 
@@ -2543,7 +2543,7 @@ function renderChangePin({ firstTime = false, onDone }) {
               <div class="field">
                 <label for="cur">Current PIN</label>
                 <input type="password" id="cur" inputmode="numeric" pattern="[0-9]*"
-                       maxlength="8" autocomplete="current-password" required>
+                       maxlength="8" autocomplete="_cur_login-password" required>
               </div>`}
             <div class="field">
               <label for="np">New PIN</label>
@@ -2600,10 +2600,6 @@ function renderChangePin({ firstTime = false, onDone }) {
 
 
 
-import {
-  statTiles, attentionRow, boardColumn, activityList,
-  workloadTable, sectionHead, typeMixBars
-} from './_components.js';
 
 async function renderDashboard(root) {
   const user = store.get('user') || {};
@@ -2884,10 +2880,6 @@ async function renderBoard(root, params, query) {
    Files — register and intake
    ══════════════════════════════════════════════════════════════════════════ */
 
-import {
-  html, render, icon, skeleton, emptyState, toast, on, $, $$,
-  formData, debounce, sheet
-} from '../core/ui.js';
 
 
 
@@ -3356,38 +3348,32 @@ async function renderNewFile(root) {
    File detail — the journey of one file from intake to handover
    ══════════════════════════════════════════════════════════════════════════ */
 
-import {
-  html, render, icon, skeleton, toast, on, $, sheet, confirmSheet,
-  fmtDate, fmtDateTime, timeAgo, days, avatar, colourFor, riskChip,
-  money, formData, STAGE_LABEL
-} from '../core/ui.js';
 
 
 
 
 
-
-let current = null;   // { file, stages, activity, comments, alerts }
+let _cur_file = null;   // { file, stages, activity, comments, alerts }
 
 async function renderFile(root, params) {
   const fileId = params.id;
   setTitle('File');
   render(root, skeleton(7));
 
-  current = await api.file(fileId);
+  _cur_file = await api.file(fileId);
   paint(root);
   wire(root, fileId);
 }
 
 async function reload(root, fileId) {
-  current = await api.file(fileId);
+  _cur_file = await api.file(fileId);
   paint(root);
 }
 
 /* ───────────────────────── Render ───────────────────────── */
 
 function paint(root) {
-  const { file: f, stages, activity, comments, alerts } = current;
+  const { file: f, stages, activity, comments, alerts } = _cur_file;
   const isManager = store.isManager();
   const office = store.office(f.currentOffice);
 
@@ -3598,7 +3584,7 @@ function journeyStep(s, f) {
   const elapsed = elapsedOf(s);
   const late = isCurrent && elapsed > s.slaDays;
   const cls = [
-    done ? 'done' : skipped ? 'skipped' : isCurrent ? 'current' : 'pending',
+    done ? 'done' : skipped ? 'skipped' : isCurrent ? '_cur_file' : 'pending',
     late ? 'late' : '',
     s.status === 'blocked' ? 'blocked' : ''
   ].filter(Boolean).join(' ');
@@ -3661,7 +3647,7 @@ function journeyStep(s, f) {
 function wire(root, fileId) {
   on(root, 'click', '[data-stage]', async (e, el) => {
     e.preventDefault();
-    const stage = current.stages.find(s => s.stageUid === el.dataset.stage);
+    const stage = _cur_file.stages.find(s => s.stageUid === el.dataset.stage);
     if (stage) await stageDialog(root, fileId, stage);
   });
 
@@ -3700,7 +3686,7 @@ function wire(root, fileId) {
       const more = e.target.closest('[data-act="more"]');
       const nudge = e.target.closest('[data-act="nudge"]');
       if (nudge) {
-        await nudgeDialog(fileId, current.file.assignedTo, current.file.refNo);
+        await nudgeDialog(fileId, _cur_file.file.assignedTo, _cur_file.file.refNo);
       } else if (more) {
         await moreMenu(root, fileId);
       }
@@ -3719,7 +3705,7 @@ const TRANSITIONS = [
 ];
 
 async function stageDialog(root, fileId, stage, prefill = {}) {
-  const f = current.file;
+  const f = _cur_file.file;
   const readOnly = f.status !== 'active';
   const elapsed = elapsedOf(stage);
   let chosen = prefill.status || (stage.status === 'pending' ? 'in_progress' : stage.status);
@@ -3909,7 +3895,7 @@ async function blockedDialog(root, fileId, err) {
   });
 
   if (!go) return;
-  const stage = current.stages.find(s => s.stageUid === go);
+  const stage = _cur_file.stages.find(s => s.stageUid === go);
   if (stage) {
     document.getElementById('stage-' + go)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     await stageDialog(root, fileId, stage);
@@ -3919,7 +3905,7 @@ async function blockedDialog(root, fileId, err) {
 /* ───────────────────────── Edit & admin actions ───────────────────────── */
 
 async function editDialog(root, fileId) {
-  const f = current.file;
+  const f = _cur_file.file;
   const { landClasses, pattaTypes, priorities } = store.get('catalogue');
   let staff = [];
   if (store.isManager()) { try { staff = await api.staff(); } catch { /* offline */ } }
@@ -4032,7 +4018,7 @@ async function editDialog(root, fileId) {
 
 async function addStageDialog(root, fileId) {
   const { offices } = store.get('catalogue');
-  const stages = current.stages;
+  const stages = _cur_file.stages;
 
   const res = await sheet({
     title: 'Add a step to this file',
@@ -4092,7 +4078,7 @@ async function addStageDialog(root, fileId) {
 }
 
 async function moreMenu(root, fileId) {
-  const f = current.file;
+  const f = _cur_file.file;
   const isManager = store.isManager();
   const isAdmin = store.isAdmin();
 
@@ -4464,10 +4450,7 @@ function pushPrompt(state) {
    Team — add staff, set PINs, see who is carrying what
    ══════════════════════════════════════════════════════════════════════════ */
 
-import {
-  html, render, icon, skeleton, toast, on, sheet, confirmSheet,
-  avatar, colourFor, timeAgo, formData, emptyState
-} from '../core/ui.js';
+
 
 
 
@@ -4859,10 +4842,7 @@ function inlineErr(rootEl, message) {
    Clients — the people behind the files
    ══════════════════════════════════════════════════════════════════════════ */
 
-import {
-  html, render, icon, skeleton, emptyState, toast, on, sheet,
-  confirmSheet, formData, debounce, avatar, colourFor
-} from '../core/ui.js';
+
 
 
 
@@ -5145,7 +5125,7 @@ async function renderReports(root, params, query) {
       return html`
         <div class="col gap-4">
           <section class="card">
-            <h3 class="mb-3">How long files have been on their current step</h3>
+            <h3 class="mb-3">How long files have been on their _cur_reports step</h3>
             <div class="bar-chart">
               ${data.buckets.map(b => html`
                 <div class="bar-row">
@@ -5328,11 +5308,6 @@ async function renderReports(root, params, query) {
 /* ══════════════════════════════════════════════════════════════════════════
    Settings — appearance, alerts, rules, features, workflows, offices
    ══════════════════════════════════════════════════════════════════════════ */
-
-import {
-  html, render, icon, skeleton, toast, on, $, $$, sheet, confirmSheet,
-  formData, avatar, emptyState, fmtDate
-} from '../core/ui.js';
 
 
 
@@ -6546,17 +6521,6 @@ async function nudgeDialog(fileId, staffId, refNo) {
 /* ══════════════════════════════════════════════════════════════════════════
    BHUMI TRACK — application bootstrap
    ══════════════════════════════════════════════════════════════════════════ */
-
-
-
-
-
-
-
-
-
-
-
 
 
 

@@ -42,9 +42,14 @@ const JS_ORDER = [
 
 function stripModuleSyntax(src) {
   return src
-    // Remove import lines entirely
+    // Remove multi-line imports: import { ... } from '...'; (spans multiple lines)
+    .replace(/^import\s*\{[^}]*\}\s*from\s*['"][^'"]+['"]\s*;?\s*$/gm, '')
+    .replace(/^import\s*\{[\s\S]*?\}\s*from\s*['"][^'"]+['"]\s*;?\s*$/gm, '')
+    // Remove single-line imports: import something from '...' or import '...'
     .replace(/^import\s+.*?from\s+['"][^'"]+['"]\s*;?\s*$/gm, '')
     .replace(/^import\s+['"][^'"]+['"]\s*;?\s*$/gm, '')
+    // Remove import * as x from '...'
+    .replace(/^import\s*\*\s*as\s+\w+\s+from\s*['"][^'"]+['"]\s*;?\s*$/gm, '')
     // Strip export from declarations
     .replace(/^export\s+(default\s+)?(async\s+)?(function|class|const|let|var)\s+/gm,
              (_, _d, async, kw) => (async || '') + kw + ' ')
@@ -80,11 +85,20 @@ var push = {
 };
 `;
 
+/* Rename module-private variables that conflict when files share one scope */
+function deconflict(src, rel) {
+  const base = path.basename(rel, '.js').replace(/[^a-z0-9]/gi, '_');
+  // Only rename 'current' — the one known collision (router, theme, file all use it privately)
+  return src.replace(/\bcurrent\b/g, `_cur_${base}`);
+}
+
 const jsParts = JS_ORDER.map(rel => {
   let src = fs.readFileSync(path.join(PUBLIC, rel), 'utf8');
   if (rel.endsWith('core/push.js')) return PUSH_STUB;
   if (rel.endsWith('core/api.js')) src = patchApi(src);
-  return stripModuleSyntax(src);
+  src = stripModuleSyntax(src);
+  src = deconflict(src, rel);
+  return src;
 });
 
 const bundledJs = jsParts.join('\n\n/* ─────────────────────────────────────────── */\n\n');
